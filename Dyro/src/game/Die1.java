@@ -63,7 +63,9 @@ public class Die1 extends Dice {
 	{
 		int randomFace = r.nextInt(20);
 		
-		int result = faces[randomFace];
+		randomFace = randomFace % currNumFaces;
+		
+		int result = faces[randomFace] + 1;
 		
 		return result;
 		
@@ -345,8 +347,8 @@ public class Die1 extends Dice {
 	
 	public static void main (String[] args) 
 	{
-		//Dice1 dice1 = new Dice1();
-		//System.out.println(dice1.roll(dice1.faces));
+		//Die1 die1 = new Die1();
+		//System.out.println(die1.roll(die1.faces));
 	}
 	
 }

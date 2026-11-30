@@ -1,5 +1,6 @@
 package game;
 
+
 import java.util.Scanner;
 
 public class LowTower {
@@ -66,14 +67,14 @@ public class LowTower {
 		}
 		
 		if (this.win) {
-			System.out.println("You defeated the villain!");
+			//System.out.println("You defeated the villain!");
 		} else {
-			System.out.println("You were defeated!");
+			//System.out.println("You were defeated!");
 		}
 	}
 	
 	public static void main(String[] args) {
-		LowTower lowTower = new LowTower();
-		lowTower.run();
+		//LowTower lowTower = new LowTower();
+		//lowTower.run();
 	}
 }
