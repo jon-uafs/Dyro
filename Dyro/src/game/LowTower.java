@@ -39,15 +39,15 @@ public class LowTower {
 			System.out.println("Player health: " + protag.health_);
 			System.out.println("Villain health: " + villain.health_);
 			System.out.println("Player rolls the die!");
-			waitForEnter("Please press enter...");
+			waitForEnter("Press enter to continue...");
 			
 			rollResult = die1.roll(die1.faces);
 			System.out.println("Roll result: " + rollResult);
-			waitForEnter("Please press enter...");
+			waitForEnter("Press enter to continue...");
 			
 			villain.health_ -= rollResult;
 			System.out.println("New Villain health: " + villain.health_);
-			waitForEnter("Please press enter...");
+			waitForEnter("Press enter to continue...");
 			
 			if (completeCheck()) {
 				this.levelComplete = true;
@@ -57,7 +57,7 @@ public class LowTower {
 			System.out.println("Now the villain rolls the die!");
 			rollResult = die1.roll(die1.faces);
 			System.out.println("Roll result: " + rollResult);
-			waitForEnter("Please press enter...");
+			waitForEnter("Press enter to continue...");
 			
 			protag.health_ -= rollResult;
 			System.out.println("End of round " + roundCounter);
