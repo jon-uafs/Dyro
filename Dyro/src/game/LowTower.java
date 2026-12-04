@@ -1,80 +1,108 @@
 package game;
 
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.event.KeyEvent;
+import java.util.Random;
 
-import java.util.Scanner;
+public class LowTower extends Level {
+    private int bossHP = 45;
+    private int playerHP = 30;
+    private boolean playerTurn = true;
+    private boolean playerDefeated = false;
+    private boolean battleStarted = false;
+    private int angryFaceIndex = 0;
 
-public class LowTower {
-	
-	Scanner keyPress = new Scanner(System.in);
-	Player protag = new Player(200);
-	Player villain = new Player(100);
-	Die1 die1 = new Die1();
-	
-	boolean levelComplete = false;
-	boolean win = false;
-	
-	public boolean completeCheck() {
-		if (this.villain.health_ <= 0) {
-			this.win = true;
-			return true;
-		} else if (this.protag.health_ <= 0) {
-			this.win = false;
-			return true;
-		}
-		return false;
-	}
-	
-	public void waitForEnter(String message) {
-		if (message != null) {
-			System.out.println(message);
-		}
-		keyPress.nextLine();
-	}
-	
-	public void run() {
-		int rollResult;
-		int roundCounter = 1;
-		
-		while (!this.levelComplete) {
-			System.out.println("Player health: " + protag.health_);
-			System.out.println("Villain health: " + villain.health_);
-			System.out.println("Player rolls the die!");
-			waitForEnter("Press enter to continue...");
-			
-			rollResult = die1.roll(die1.faces);
-			System.out.println("Roll result: " + rollResult);
-			waitForEnter("Press enter to continue...");
-			
-			villain.health_ -= rollResult;
-			System.out.println("New Villain health: " + villain.health_);
-			waitForEnter("Press enter to continue...");
-			
-			if (completeCheck()) {
-				this.levelComplete = true;
-				break;
-			}
-			
-			System.out.println("Now the villain rolls the die!");
-			rollResult = die1.roll(die1.faces);
-			System.out.println("Roll result: " + rollResult);
-			waitForEnter("Press enter to continue...");
-			
-			protag.health_ -= rollResult;
-			System.out.println("End of round " + roundCounter);
-			roundCounter++;
-			
-			this.levelComplete = completeCheck();
-		}
-		
-		if (this.win) {
-			//System.out.println("You defeated the villain!");
-		} else {
-			//System.out.println("You were defeated!");
-		}
-	}
-	
-	public static void main(String[] args) {
-		//LowTower lowTower = new LowTower();
-		//lowTower.run();
-	}
+    private Random r = new Random();
+    private String statusMessage = "Your turn! Press R to roll.";
+    private Font uiFont = new Font("Arial", Font.BOLD, 22);
+
+    public LowTower(DiceHand hand, Sprites sprites) {
+        super(hand, sprites);
+        setupCutscene();
+    }
+
+    @Override
+    public void setupCutscene() {
+        cutscene.add(new CutsceneStep("Welcome to LowTower. This time, I fight back!", "images/Angry.png"));
+    }
+
+    @Override
+    public void updateGameplay() {
+        if (!battleStarted) {
+            sprites.currentExpression = sprites.angry_;
+            battleStarted = true;
+        }
+    }
+
+    private void setNextAngryFace() {
+        angryFaceIndex = (angryFaceIndex + 1) % 3;
+        if (angryFaceIndex == 0) {
+            sprites.currentExpression = sprites.angry_;
+        } else if (angryFaceIndex == 1) {
+            sprites.currentExpression = sprites.angryPoint_;
+        } else {
+            sprites.currentExpression = sprites.yell_;
+        }
+    }
+
+    @Override
+    public void handleGameplayInput(int keyCode) {
+        if (hand.isRolling()) return;
+
+        if (playerDefeated) {
+            if (keyCode == KeyEvent.VK_ENTER) {
+                bossHP = 45;
+                playerHP = 30;
+                playerTurn = true;
+                playerDefeated = false;
+                sprites.currentExpression = sprites.angry_;
+                hand.hideRoll();
+                statusMessage = "Your turn! Press R to roll.";
+            }
+            return;
+        }
+
+        if (playerTurn && keyCode == KeyEvent.VK_R) {
+            int damage = hand.rollAll();
+            bossHP -= damage;
+            sprites.currentExpression = sprites.flinch_;
+
+            if (bossHP <= 0) {
+                bossHP = 0;
+                levelComplete = true;
+            } else {
+                statusMessage = "You dealt " + damage + " damage! Press SPACE for Hightower's turn.";
+                playerTurn = false;
+            }
+        }
+        else if (!playerTurn && keyCode == KeyEvent.VK_SPACE) {
+            int bossDamage = r.nextInt(6) + 3;
+            playerHP -= bossDamage;
+            setNextAngryFace();
+
+            if (playerHP <= 0) {
+                playerHP = 0;
+                playerDefeated = true;
+                statusMessage = "You were defeated! Press ENTER to retry LowTower.";
+            } else {
+                statusMessage = "Hightower hit you for " + bossDamage + " damage! Press R to roll.";
+                playerTurn = true;
+            }
+        }
+    }
+
+    @Override
+    public void renderGameplay(Graphics g) {
+        sprites.renderCharacter(g);
+
+        g.setFont(uiFont);
+        g.setColor(Color.WHITE);
+        g.drawString("LowTower - Hightower's HP: " + bossHP, 50, 60);
+        g.drawString("Player HP: " + playerHP, 50, 95);
+        g.drawString(statusMessage, 50, 140);
+
+        hand.render(g, sprites);
+    }
 }
